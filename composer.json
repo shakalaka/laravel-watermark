@@ -1,0 +1,39 @@
+{
+    "name": "ptuzov/laravel-watermark",
+    "description": "Image and text watermarks for Laravel and PHP using GD.",
+    "type": "library",
+    "keywords": ["laravel", "watermark", "image", "gd"],
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Pavel Tuzov"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "ext-gd": "*",
+        "illuminate/support": "^12.0 || ^13.0"
+    },
+    "require-dev": {
+        "laravel/framework": "^12.0 || ^13.0",
+        "laravel/pint": "^1.27",
+        "phpunit/phpunit": "^11.5 || ^12.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Ptuzov\\Watermark\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": ["Ptuzov\\Watermark\\WatermarkServiceProvider"]
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "lint": "pint --test"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
