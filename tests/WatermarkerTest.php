@@ -55,6 +55,39 @@ final class WatermarkerTest extends TestCase
         self::assertSame(0, imagecolorat($image, 48, 21));
     }
 
+    public function test_fixed_width_can_enlarge_the_stamp_and_takes_priority_over_the_percentage(): void
+    {
+        $options = new WatermarkOptions(position: Position::TopLeft, margin: 3, maxWidthPercent: 10, width: 14);
+        $output = (new Watermarker)->apply($this->png(40, 30, 0), $this->png(7, 4, 0xFFFFFF), $options);
+        $image = imagecreatefromstring($output);
+
+        self::assertSame(0xFFFFFF, imagecolorat($image, 16, 10));
+        self::assertSame(0, imagecolorat($image, 17, 10));
+        self::assertSame(0, imagecolorat($image, 16, 11));
+    }
+
+    public function test_fixed_width_fits_the_image_without_distorting_a_tall_stamp(): void
+    {
+        $options = new WatermarkOptions(position: Position::TopLeft, margin: 2, width: 100);
+        $output = (new Watermarker)->apply($this->png(40, 24, 0), $this->png(5, 10, 0xFFFFFF), $options);
+        $image = imagecreatefromstring($output);
+
+        self::assertSame(0xFFFFFF, imagecolorat($image, 11, 21));
+        self::assertSame(0, imagecolorat($image, 12, 21));
+        self::assertSame(0, imagecolorat($image, 11, 22));
+    }
+
+    public function test_percentage_width_does_not_enlarge_a_small_stamp(): void
+    {
+        $options = new WatermarkOptions(position: Position::TopLeft, margin: 0, maxWidthPercent: 100);
+        $output = (new Watermarker)->apply($this->png(40, 24, 0), $this->png(5, 10, 0xFFFFFF), $options);
+        $image = imagecreatefromstring($output);
+
+        self::assertSame(0xFFFFFF, imagecolorat($image, 4, 9));
+        self::assertSame(0, imagecolorat($image, 5, 9));
+        self::assertSame(0, imagecolorat($image, 4, 10));
+    }
+
     public function test_it_resamples_transparency_and_preserves_a_palette_background(): void
     {
         $source = imagecreate(32, 24);
@@ -202,6 +235,7 @@ final class WatermarkerTest extends TestCase
         yield 'excess opacity' => [['opacity' => 101]];
         yield 'no width' => [['maxWidthPercent' => 0]];
         yield 'excess quality' => [['quality' => 101]];
+        yield 'zero fixed width' => [['width' => 0]];
     }
 
     private function canvas(int $width, int $height, int $color): GdImage

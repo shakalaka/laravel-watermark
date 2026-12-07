@@ -23,6 +23,7 @@ final class WatermarkServiceProviderTest extends TestCase
 
         self::assertSame('bottom-right', $app['config']->get('watermark.position'));
         self::assertSame(8, $app['config']->get('watermark.max_bytes'));
+        self::assertNull($app['config']->get('watermark.width'));
         self::assertContains(
             $app->configPath('watermark.php'),
             ServiceProvider::pathsToPublish(WatermarkServiceProvider::class, 'watermark-config'),

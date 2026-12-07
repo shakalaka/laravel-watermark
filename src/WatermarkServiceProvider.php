@@ -22,6 +22,7 @@ final class WatermarkServiceProvider extends ServiceProvider
                     opacity: $config['opacity'],
                     maxWidthPercent: $config['max_width_percent'],
                     quality: $config['quality'],
+                    width: $config['width'] ?? null,
                 ),
                 maxPixels: $config['max_pixels'],
                 maxBytes: $config['max_bytes'],

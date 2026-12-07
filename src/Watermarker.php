@@ -80,10 +80,18 @@ final class Watermarker
         $margin = min($options->margin, intdiv($width - 1, 2), intdiv($height - 1, 2));
         $overlayWidth = imagesx($overlay);
         $overlayHeight = imagesy($overlay);
-        $maxWidth = min($width - 2 * $margin, max(1, (int) floor($width * ($options->maxWidthPercent / 100))));
-        $scale = min(1, $maxWidth / $overlayWidth, ($height - 2 * $margin) / $overlayHeight);
-        $targetWidth = max(1, (int) floor($overlayWidth * $scale));
-        $targetHeight = max(1, (int) floor($overlayHeight * $scale));
+        $requestedWidth = $options->width
+            ?? min($overlayWidth, max(1, (int) floor($width * ($options->maxWidthPercent / 100))));
+        $maxWidth = min($width - 2 * $margin, $requestedWidth);
+        $maxHeight = $height - 2 * $margin;
+
+        if ($maxWidth * $overlayHeight <= $maxHeight * $overlayWidth) {
+            $targetWidth = $maxWidth;
+            $targetHeight = max(1, intdiv($maxWidth * $overlayHeight, $overlayWidth));
+        } else {
+            $targetWidth = max(1, intdiv($maxHeight * $overlayWidth, $overlayHeight));
+            $targetHeight = $maxHeight;
+        }
 
         if ($options->opacity > 0) {
             if ($targetWidth !== $overlayWidth || $targetHeight !== $overlayHeight) {
