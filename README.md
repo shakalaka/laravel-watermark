@@ -57,6 +57,8 @@ $disk->put('exports/photo.webp', $result);
 
 Configure the disk to throw on write failure or check the result of `put()` before recording the new path. For large batches, read and process one source at a time in a queue worker.
 
+For a fixed display width, set `options: new WatermarkOptions(width: 180)`. This requests a 180-pixel stamp, preserves its aspect ratio, and allows it to grow when the source has room. Leave `width` unset to use percentage-based sizing.
+
 ## Add text
 
 ```php
@@ -85,6 +87,7 @@ php artisan vendor:publish --tag=watermark-config
 | `margin` | `16` | Nonnegative edge inset in pixels, reduced as needed for tiny images |
 | `opacity` | `100` | Percentage from 0 to 100, multiplied by each watermark pixel's opacity |
 | `max_width_percent` | `25` | Maximum watermark width as a percentage of the source width, from 1 to 100 |
+| `width` | `null` | Optional target width in pixels. Takes precedence over the percentage and can enlarge the watermark |
 | `quality` | `85` | JPEG and WebP encoding quality from 0 to 100. PNG uses GD's lossless encoding |
 | `max_pixels` | `12000000` | Pixel limit per input image and rendered text canvas |
 | `max_bytes` | `16777216` | Encoded byte limit per input image |
@@ -94,9 +97,13 @@ Omit `options` to use the published defaults. When you pass a `WatermarkOptions`
 ## Output and errors
 
 - The output keeps the source pixel dimensions and, by default, the source format. Supply an `ImageFormat` to convert. Use `ImageFormat::mimeType()` for an HTTP response or storage metadata.
-- Watermarks are scaled down proportionally to fit both the width limit and the available area. PNG and WebP retain transparency. JPEG uses a white background when flattening transparency.
+- Watermarks fit the available area and keep their aspect ratio. Percentage-based sizing scales the watermark down as needed. PNG and WebP retain transparency. JPEG uses a white background when flattening transparency.
 - The package works with still raster images. Re-encoding discards metadata such as EXIF orientation and ICC profiles. Normalize camera orientation before calling the package if needed. JPEG and WebP are re-encoded even at zero opacity.
 - `WatermarkException` reports invalid or unsupported image data, limit violations, missing format support or a failed GD operation. `InvalidArgumentException` reports invalid options or text parameters. For uploads, also validate size at the request or storage boundary so oversized objects are rejected before being loaded into PHP memory.
+
+## Render on demand
+
+An HTTP controller can call `apply()` or `text()` when an image is first requested and return the resulting bytes with the selected format's `Content-Type`. Resolve the original from a known asset ID before reading storage. Cache the rendered bytes by asset and rendering options, and invalidate them when the source or watermark changes. Use a Laravel cache lock around generation if requests can arrive at the same time.
 
 ## Development
 
