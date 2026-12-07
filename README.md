@@ -16,13 +16,6 @@ When the package is listed on Packagist:
 composer require ptuzov/laravel-watermark:^0.1
 ```
 
-For a tagged GitHub release before the Packagist listing, add the repository URL to your app first:
-
-```bash
-composer config repositories.laravel-watermark vcs https://github.com/YOUR-OWNER/laravel-watermark
-composer require ptuzov/laravel-watermark:^0.1
-```
-
 Laravel discovers the service provider through Composer. If your application disables discovery for this package, register `Ptuzov\Watermark\WatermarkServiceProvider::class` in `bootstrap/providers.php`.
 
 ## Add a logo
